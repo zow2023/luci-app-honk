@@ -89,3 +89,13 @@ jobs:
           git commit -m "luci-app-honk: sync Doona dashboard"
 
           git push origin "HEAD:${BRANCH}"
+
+      - name: Delete workflow runs
+        if: always()
+        uses: Mattraks/delete-workflow-runs@v2
+        with:
+          token: ${{ secrets.GITHUB_TOKEN }}
+          repository: ${{ github.repository }}
+          retain_days: 0
+          keep_minimum_runs: 3
+        continue-on-error: true   
