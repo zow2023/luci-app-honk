@@ -60,7 +60,13 @@ jobs:
           set -euo pipefail
           T_X86="x86_64-unknown-linux-musl"
           T_ARM="aarch64-unknown-linux-musl"
-          BASE="honk-core-${TAG}"
+          if [[ "$TAG" =~ ^debug\. ]]; then
+              ASSET_TAG="debug"
+          else
+              ASSET_TAG="$TAG"
+          fi
+          
+          BASE="honk-core-${ASSET_TAG}"
 
           ASSETS="$(gh api "repos/${UPSTREAM_REPO}/releases/tags/${TAG}" --jq '.assets[].name')"
 
