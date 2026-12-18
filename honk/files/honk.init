@@ -11,6 +11,11 @@ extra_command "clear_log" "Truncate the honk runtime log (/var/log/honk/honk.log
 CONF="honk"
 PROG="/usr/bin/honk-core"
 
+# Keep one bounded historical copy; logs live under /var (tmpfs on OpenWrt).
+LOG_FILE="/var/log/honk/honk.log"
+LOG_MAX_SIZE=1048576
+LOG_CHECK_INTERVAL=5
+
 # honk-core owns this lock itself (process-wide mutex + PID for reload).
 LOCK_FILE="/run/honk-core.lock"
 
@@ -340,6 +345,35 @@ start_service() {
 
     procd_close_instance
 
+    # Watch the file independently of honk-core. Copy-then-truncate keeps
+    # the core's open file descriptor valid; rename would let it keep
+    # writing to the rotated inode. Keep only one previous 1 MiB snapshot.
+    procd_open_instance "log_guard"
+    procd_set_param command /bin/sh -c '
+        log_file="/var/log/honk/honk.log"
+        max_size=1048576
+        while :; do
+            if [ -f "$log_file" ]; then
+                size="$(wc -c < "$log_file" 2>/dev/null)"
+                case "$size" in
+                    ""|*[!0-9]*) ;;
+                    *)
+                        if [ "$size" -ge "$max_size" ]; then
+                            if cp -f "$log_file" "$log_file.1"; then
+                                : > "$log_file"
+                            fi
+                        fi
+                        ;;
+                esac
+            fi
+            sleep 5
+        done
+    '
+    procd_set_param respawn 3600 5 5
+    procd_set_param stdout 0
+    procd_set_param stderr 0
+    procd_close_instance
+
     log "start_service: honk-core requested (config: $config_file)"
 }
 
@@ -463,5 +497,5 @@ lock_status() {
 # root-owned action, never write log content itself — the
 # applied/rejected verdict channel stays unforgeable).
 clear_log() {
-    : > /var/log/honk/honk.log
+    : > "$LOG_FILE"
 }
