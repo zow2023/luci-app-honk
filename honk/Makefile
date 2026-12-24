@@ -4,17 +4,17 @@ include $(TOPDIR)/rules.mk
 
 PKG_NAME:=honk
 
-PKG_VERSION:=2026.12.21.1_pre1
+PKG_VERSION:=0.1.0_beta8
 PKG_RELEASE:=1
 
 # Raw upstream release tag. It keeps the dots in qualifiers (e.g. v0.0.1.beta.49)
 # because that is what the GitHub release asset name uses.
-HONK_RELEASE_TAG:=debug.2026.12.21.1
+HONK_RELEASE_TAG:=v0.1.0-beta.8
 
 # Asset-name segment, kept in sync by scripts/update_honk_version.sh.
 # debug 构建的资产名固定且不含版本号 -> 写 "debug";
 # 正式版资产名内嵌完整 tag -> 写 tag 本身 (e.g. v0.1.0-beta.2)。
-HONK_ASSET_TAG:=debug
+HONK_ASSET_TAG:=v0.1.0-beta.8
 
 # Allocator segment, kept in sync by the update workflow.
 # empty  = jemalloc (default in >= v0.1.0-beta.6; lower RSS than mimalloc,
@@ -33,8 +33,8 @@ HONK_VARIANT:=-native-api
 # SHA256 of each release tarball, kept in sync by scripts/update_honk_version.sh.
 # 注意: debug 构建为滚动覆盖发布，同 tag 下二进制可能被上游重建，
 # hash 一律以脚本实测为准，不缓存。
-HONK_HASH_X86_64:=f55f927490e3fe81f5127e52d7e8a16a6a708145c28d6888de28abe9156d234e
-HONK_HASH_AARCH64:=8c9a97ed5d7b52c1002a41be26621048fbcdfb1af04b6df960a0cacf97e83aaa
+HONK_HASH_X86_64:=a698c55648943435458e55180d9e2f89d7d0a5245143ef92cbe1af0380f96f2f
+HONK_HASH_AARCH64:=e31a6700023fd3373961a9c5a3a4251114adefb101b72fa9fb1f36b7a6bf4275
 
 PKG_LICENSE:=GPL-3.0-only
 PKG_LICENSE_FILE:=LICENSE
