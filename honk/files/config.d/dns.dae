@@ -1,23 +1,25 @@
 # dns.dae
 dns {
-    bind: 'tcp+udp://[::]:53530'
+    #bind: 'tcp+udp://[::]:53530'
     client_subnet: auto
+    cache {
+        size: 50000
+        ttl: 600
+    }
     #ipversion_prefer: 4
     upstream {
         local: 'udp://127.0.0.1:53' -> direct
-        remote: 'tcp+udp://dns.google:53'
+        remote_udp: 'udp://dns.google:53'
+        remote_tcp: 'tcp://dns.google:53'
+    }
+    resolver {
+        remote_race: parallel(remote_udp, remote_tcp)
+        smart_cn: fallback(local, remote_race, accept: resp_ip(geoip: cn))
     }
     routing {
-        request {
-            qtype(https) -> reject
-            qname(geosite:gfw) -> remote
-            fallback: local
-        }
-        response {
-            upstream(remote) -> accept
-            qname(geosite:private) -> accept
-            ip(geoip:cn) -> accept
-            fallback: remote
-        }
+        qtype(https, svcb) -> reject(nodata)
+        qname(geosite: gfw) -> remote_race
+        qname(geosite: private) -> local
+        fallback: smart_cn
     }
 }
